@@ -1,0 +1,6 @@
+q 2 q mod 3 2 codes 3 non-LCD (n,j): []
+q 5 q mod 3 2 codes 14 non-LCD (n,j): []
+q 11 q mod 3 2 codes 65 non-LCD (n,j): []
+q 3 q mod 3 0 codes 5 non-LCD (n,j): [(3, 1), (9, 1), (9, 2), (9, 3), (9, 4)]
+q 7 q mod 3 1 codes 27 non-LCD (n,j): []
+q 13 q mod 3 1 codes 90 non-LCD (n,j): []

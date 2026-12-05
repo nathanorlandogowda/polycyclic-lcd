@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\DOI}{doi:10.5281/zenodo.24851005}
+
+\title{All binary polycyclic codes associated with $\bigl(x^{2\cdot 3^v}+x^{3^v}+1\bigr)^{2^T}$ are LCD}
+\author{Nathan Orlando Gowda\\ \small Universitas Padjadjaran, Indonesia}
+\date{December 5, 2026\\ \small \DOI}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bansal and Kewat conjectured, from computational evidence, that every binary polycyclic code associated with $(x^{2\cdot 3^v}+x^{3^v}+1)^{2^T}$ ($v\ge0$, $T\ge1$) is a linear complementary dual (LCD) code (arXiv:2605.12097, Conjecture~1); the case $v=0$, i.e.\ the polynomial $(x^2+x+1)^{2^T}$, was conjectured earlier in their paper in Finite Fields Appl.\ 110 (2026) 102741. They proved it for some exponents. We prove the conjecture in full. The proof rests on a general sufficient condition: if $g\in\F_q[x]$ is self-reciprocal of degree $d$, $q\equiv 2\pmod 3$, and $g^2$ divides $x^{2n}+x^n+1$, then the code $\{a g:\deg a<n-d\}\subseteq\F_q^n$ is LCD. The algebraic core of the argument is checked in Lean~4/Mathlib, and the statement was confirmed by two independent exact computations for all codes of length up to $1152$.
+\end{abstract}
+
+\section{Setting}
+Let $\F_q$ be a finite field and $\langle u,w\rangle=\sum_{t=0}^{n-1}u_tw_t$ the Euclidean inner product on $\F_q^n$; vectors $c=(c_0,\dots,c_{n-1})$ are identified with polynomials $c(x)=\sum c_tx^t$ of degree $<n$. A linear code $C$ is \emph{LCD} if $C\cap C^{\perp}=\{0\}$. For $f\in\F_q[x]$ of degree $n$, a \emph{polycyclic code associated with $f$} is an ideal of $\F_q[x]/\langle f\rangle$; every such ideal is $\langle g\rangle=\{a g:\deg a<n-\deg g\}$ for a monic divisor $g$ of $f$. A polynomial $g$ of degree $d$ is \emph{self-reciprocal} if $x^dg(x^{-1})=\lambda g(x)$ for some $\lambda\in\F_q^{*}$.
+
+Let $P_v=x^{2\cdot3^v}+x^{3^v}+1$, which is the cyclotomic polynomial $\Phi_{3^{v+1}}$; it is irreducible over $\F_2$ (2 is a primitive root modulo $3^{v+1}$) and self-reciprocal. The binary polycyclic codes associated with $P_v^{2^T}$ are therefore $C_j=\langle P_v^{\,j}\rangle$, $0\le j\le 2^T$, of length $n=2\cdot3^v\cdot2^T$.
+
+\begin{theorem}\label{thm:main}
+Let $q\equiv2\pmod 3$, let $g\in\F_q[x]$ be self-reciprocal of degree $d\ge1$, and let $n\ge d$ be such that $g^2\mid x^{2n}+x^n+1$. Then $C=\{a g:\deg a<n-d\}\subseteq\F_q^n$ is an LCD code.
+\end{theorem}
+
+\begin{corollary}[Conjecture of Bansal and Kewat]\label{cor:bk}
+For all $v\ge0$, $T\ge1$ and $0\le j\le 2^T$, the binary polycyclic code $\langle P_v^{\,j}\rangle$ associated with $P_v^{2^T}$ is LCD, and so is its dual. In particular (case $v=0$) every binary polycyclic code associated with $(x^2+x+1)^{2^T}=x^{2^{T+1}}+x^{2^T}+1$ is LCD.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:bk}]
+For $j=0$ the code is $\F_2^n$ and for $j=2^T$ it is $\{0\}$; both are LCD. Let $1\le j<2^T$, $g=P_v^{\,j}$ and $m=2\cdot 3^v$, so $n=m2^T$. Since $P_v$ is self-reciprocal, so is $g$. In characteristic $2$,
+\[x^{2n}+x^n+1=\bigl(x^{2m}+x^m+1\bigr)^{2^T}=\bigl(P_v^2\bigr)^{2^T}=P_v^{2^{T+1}},\]
+because $x^{2m}+x^m+1=x^{4\cdot3^v}+x^{2\cdot3^v}+1=P_v^2$. As $2j\le2^{T+1}$, $g^2=P_v^{2j}$ divides $x^{2n}+x^n+1$, and Theorem~\ref{thm:main} applies with $q=2$. Finally $C$ is LCD if and only if $C^\perp$ is, since $(C^\perp)^\perp=C$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{lemma}\label{lem:form}
+If $q\equiv 2\pmod 3$ and $L,H\in\F_q[x]$ satisfy $L^2-LH+H^2=0$, then $L=H=0$.
+\end{lemma}
+\begin{proof}
+Suppose not; by symmetry assume $L\ne0$ and $\deg H\le\deg L=e$, with leading coefficients $\ell$ of $L$ and $h$ of $H$ ($h=0$ if $\deg H<e$). The coefficient of $x^{2e}$ in $L^2-LH+H^2$ is $\ell^2-\ell h+h^2$. If $h=0$ it equals $\ell^2\ne0$. Otherwise it is $h^2(z^2-z+1)$ with $z=\ell/h\in\F_q^*$. If $z^2-z+1=0$ then $z^3=-1$ (as $(z+1)(z^2-z+1)=z^3+1$), so the order of $z$ divides $6$; it is not $1$ ($z=1$ gives $1
+e0$) and not $2$ ($z=-1$ gives $3$, which is nonzero since $q\equiv2\pmod3$ excludes characteristic $3$). Hence $3$ divides the order of $z$, which divides $q-1$, contradicting $q\equiv2\pmod3$. In both cases the coefficient is nonzero, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Put $k=n-d$ and let $c=ag\in C\cap C^\perp$ with $\deg a<k$; we show $a=0$.
+
+\emph{Step 1 (orthogonality as a coefficient condition).} For $0\le i<k$,
+\[\langle x^ig,\,ag\rangle=\sum_s g_s\,(ag)_{i+s}=[x^i]\bigl((ag)(x)\,g(x^{-1})\bigr)=\lambda\,[x^{i+d}]\bigl(a\,g^2\bigr),\]
+using $g(x^{-1})=\lambda x^{-d}g(x)$. Hence the coefficients of $ag^2$ in positions $d,d+1,\dots,n-1$ vanish.
+
+\emph{Step 2.} Since $\deg(ag^2)\le k-1+2d=n+d-1$, we can write $ag^2=L+x^nH$ with $\deg L<d$ and $\deg H<d$. In particular $g^2\mid L+x^nH$.
+
+\emph{Step 3.} Put $y=x^n$ and $s=y^2+y+1$. Over any commutative ring,
+\[L^2-LH+H^2=(L+yH)(L+y^2H)-s\,\bigl(LH+(y-1)H^2\bigr),\]
+because $(L+yH)(L+y^2H)=L^2+(y+y^2)LH+y^3H^2$, $y+y^2=s-1$ and $y^3=1+(y-1)s$. Both terms on the right are divisible by $g^2$ (the first by Step~2, the second by hypothesis), so $g^2\mid L^2-LH+H^2$. This polynomial has degree at most $2d-2<\deg g^2$, so it is $0$.
+
+\emph{Step 4.} By Lemma~\ref{lem:form}, $L=H=0$, so $ag^2=0$ and $a=0$.
+\end{proof}
+
+\begin{remark}
+The hypothesis $q\equiv2\pmod 3$ is used only in Lemma~\ref{lem:form}. It cannot simply be dropped: over $\F_3$, $x^2+x+1=(x-1)^2$, and the codes $\langle (x^2+x+1)^j\rangle\subseteq\F_3^{9}$ ($1\le j\le4$) and $\langle x^2+x+1\rangle\subseteq\F_3^3$ are not LCD (computed). The proof also shows where the trinomial structure enters: what matters is only that $x^n$ is a root of $z^2+z+1$ modulo $g^2$. For the irreducible self-reciprocal $\Phi_5=x^4+x^3+x^2+x+1$, where $x^n$ has order $5$ modulo $\Phi_5$, many codes associated with $\Phi_5^{2^T}$ are not LCD (e.g.\ $\langle\Phi_5\rangle$ of length $8$; computed).
+\end{remark}
+
+\section{Verification}
+\begin{itemize}
+\item \textbf{Lean.} Steps~3--4 for $q=2$ (the identity, the divisibility and degree argument, and Lemma~\ref{lem:form} over $\F_2$) are formalised as \texttt{lcd\_core} in Lean~4.36 with Mathlib (file \texttt{LcdKey.lean}); \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A mutated statement (hypothesis $g\mid x^{2n}+x^n+1$ instead of $g^2\mid\cdots$) does not compile.
+\item \textbf{Computation, program 1} (Python, exact $\F_2$): $C$ is LCD iff $GG^{\mathsf T}$ is invertible, $G$ the generator matrix with rows $x^ig$. All codes for $v=0$, $T\le7$; for $\Phi_9,\Phi_{27}$ with $T\le4$; all LCD.
+\item \textbf{Computation, program 2} (C, different method: a basis of $C^\perp$ from the reduced row echelon form of $G$, then $\operatorname{rank}[G;C^\perp]=n$): all codes $1\le j<2^T$ for $v=0,T\le9$; $v=1,T\le7$; $v=2,T\le6$ (lengths up to $1152$); all LCD. Run on $\Phi_5$ as a control, it reports exactly the same non-LCD exponents as program~1.
+\item \textbf{$q$-ary check} (Python, exact $\F_q$): $g=(x^2+x+1)^j$, $n=q^s$ ($s=1,2$, $2j\le n$): all LCD for $q=5,11$, consistent with Theorem~\ref{thm:main}.
+\end{itemize}
+Code, data and the Lean file accompany this note.
+
+\paragraph{Acknowledgement and AI disclosure.} Computations and drafting were assisted by an AI system (Claude, Anthropic); all results were checked as described above.
+
+\begin{thebibliography}{9}
+\bibitem{BK1} S.~Bansal, P.~K.~Kewat, Binary polycyclic codes associated with $x^{2^{\eta+1}}+x^{2^\eta}+1$: Hamming distance, duality, reversibility and LCD properties, \emph{Finite Fields Appl.} 110 (2026) 102741, doi:10.1016/j.ffa.2025.102741.
+\bibitem{BK2} S.~Bansal, P.~K.~Kewat, On the Hamming distance and LCD properties of binary polycyclic codes and their duals, arXiv:2605.12097 (2026).
+\bibitem{Massey} J.~L.~Massey, Linear codes with complementary duals, \emph{Discrete Math.} 106/107 (1992) 337--342.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,20 @@
+v=0 T=1 j=1 NOT LCD (hull dim 2)
+v=0 T=1 n=8 codes j=1..1 checked, non-LCD=1
+v=0 T=2 j=2 NOT LCD (hull dim 4)
+v=0 T=2 n=16 codes j=1..3 checked, non-LCD=1
+v=0 T=3 j=1 NOT LCD (hull dim 2)
+v=0 T=3 j=3 NOT LCD (hull dim 4)
+v=0 T=3 j=4 NOT LCD (hull dim 8)
+v=0 T=3 j=5 NOT LCD (hull dim 4)
+v=0 T=3 j=7 NOT LCD (hull dim 2)
+v=0 T=3 n=32 codes j=1..7 checked, non-LCD=5
+v=0 T=4 j=2 NOT LCD (hull dim 4)
+v=0 T=4 j=5 NOT LCD (hull dim 4)
+v=0 T=4 j=6 NOT LCD (hull dim 8)
+v=0 T=4 j=7 NOT LCD (hull dim 12)
+v=0 T=4 j=8 NOT LCD (hull dim 16)
+v=0 T=4 j=9 NOT LCD (hull dim 12)
+v=0 T=4 j=10 NOT LCD (hull dim 8)
+v=0 T=4 j=11 NOT LCD (hull dim 4)
+v=0 T=4 j=14 NOT LCD (hull dim 4)
+v=0 T=4 n=64 codes j=1..15 checked, non-LCD=9

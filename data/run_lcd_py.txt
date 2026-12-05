@@ -1,0 +1,7 @@
+eta 1 n 4 codes 2 non-LCD []
+eta 2 n 8 codes 4 non-LCD []
+eta 3 n 16 codes 8 non-LCD []
+eta 4 n 32 codes 16 non-LCD []
+eta 5 n 64 codes 32 non-LCD []
+eta 6 n 128 codes 64 non-LCD []
+eta 7 n 256 codes 128 non-LCD []
