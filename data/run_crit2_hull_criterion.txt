@@ -1,0 +1,1 @@
+random g (g(0)=1): 6000 tests, 3737 with nonzero hull, mismatches 0

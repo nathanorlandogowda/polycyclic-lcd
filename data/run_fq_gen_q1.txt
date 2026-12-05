@@ -1,0 +1,4 @@
+q 13 q%3 1 codes with g*g^rev | x^2n+x^n+1 (n<=10): 998 non-self-reciprocal among them 998 non-LCD 0
+q 19 q%3 1 codes with g*g^rev | x^2n+x^n+1 (n<=10): 1820 non-self-reciprocal among them 1820 non-LCD 0
+q 31 q%3 1 codes with g*g^rev | x^2n+x^n+1 (n<=10): 59588 non-self-reciprocal among them 59588 non-LCD 0
+q 37 q%3 1 codes with g*g^rev | x^2n+x^n+1 (n<=10): 1712 non-self-reciprocal among them 1712 non-LCD 0

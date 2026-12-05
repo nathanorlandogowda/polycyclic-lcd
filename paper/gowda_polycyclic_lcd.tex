@@ -10,76 +10,103 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newcommand{\F}{\mathbb{F}}
-\newcommand{\DOI}{doi:10.5281/zenodo.24851005}
+\newcommand{\Hull}{\operatorname{Hull}}
+\newcommand{\DOI}{doi:10.5281/zenodo.24851004}
 
-\title{All binary polycyclic codes associated with $\bigl(x^{2\cdot 3^v}+x^{3^v}+1\bigr)^{2^T}$ are LCD}
+\title{Polycyclic codes associated with $\bigl(x^{2a}+x^{a}+1\bigr)^{2^T}$ are LCD:\\ a proof of the Bansal--Kewat conjecture in every characteristic $\neq 3$}
 \author{Nathan Orlando Gowda\\ \small Universitas Padjadjaran, Indonesia}
-\date{December 5, 2026\\ \small \DOI}
+\date{December 5, 2026 (version 1.1)\\ \small \DOI\ (all versions)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Bansal and Kewat conjectured, from computational evidence, that every binary polycyclic code associated with $(x^{2\cdot 3^v}+x^{3^v}+1)^{2^T}$ ($v\ge0$, $T\ge1$) is a linear complementary dual (LCD) code (arXiv:2605.12097, Conjecture~1); the case $v=0$, i.e.\ the polynomial $(x^2+x+1)^{2^T}$, was conjectured earlier in their paper in Finite Fields Appl.\ 110 (2026) 102741. They proved it for some exponents. We prove the conjecture in full. The proof rests on a general sufficient condition: if $g\in\F_q[x]$ is self-reciprocal of degree $d$, $q\equiv 2\pmod 3$, and $g^2$ divides $x^{2n}+x^n+1$, then the code $\{a g:\deg a<n-d\}\subseteq\F_q^n$ is LCD. The algebraic core of the argument is checked in Lean~4/Mathlib, and the statement was confirmed by two independent exact computations for all codes of length up to $1152$.
+Bansal and Kewat conjectured, from computational evidence, that every binary polycyclic code associated with $(x^{2\cdot 3^v}+x^{3^v}+1)^{2^T}$ is a linear complementary dual (LCD) code; this is Conjecture~1 of arXiv:2605.12097, and the case $v=0$, the polynomial $(x^2+x+1)^{2^T}$, was conjectured earlier in Finite Fields Appl.\ 110 (2026) 102741. We prove a stronger statement. Let $K$ be any field of characteristic other than $3$, and let $g\in K[x]$ with $g(0)\neq0$ and $\deg g\le n$. If $g\,g^{*}$ divides $x^{2n}+x^n+1$, where $g^{*}$ is the reciprocal of $g$, then the code $\{ag:\deg a<n-\deg g\}$ in $K^n$ is LCD. As a consequence, for every $a\ge1$ and $T\ge0$, \emph{every} binary polycyclic code associated with $(x^{2a}+x^a+1)^{2^T}$ is LCD, whether or not its generator is self-reciprocal; this contains both conjectures. We also give an exact formula for the hull dimension of $\{ag\}$ for arbitrary $g$. The hypothesis on the characteristic cannot be dropped. The full theorem, from the code-level statement to the conclusion, and the binary corollary are formalised in Lean~4/Mathlib.
 \end{abstract}
 
-\section{Setting}
-Let $\F_q$ be a finite field and $\langle u,w\rangle=\sum_{t=0}^{n-1}u_tw_t$ the Euclidean inner product on $\F_q^n$; vectors $c=(c_0,\dots,c_{n-1})$ are identified with polynomials $c(x)=\sum c_tx^t$ of degree $<n$. A linear code $C$ is \emph{LCD} if $C\cap C^{\perp}=\{0\}$. For $f\in\F_q[x]$ of degree $n$, a \emph{polycyclic code associated with $f$} is an ideal of $\F_q[x]/\langle f\rangle$; every such ideal is $\langle g\rangle=\{a g:\deg a<n-\deg g\}$ for a monic divisor $g$ of $f$. A polynomial $g$ of degree $d$ is \emph{self-reciprocal} if $x^dg(x^{-1})=\lambda g(x)$ for some $\lambda\in\F_q^{*}$.
+\section{Setting and results}
+Let $K$ be a field and $\langle u,w\rangle=\sum_{t=0}^{n-1}u_tw_t$ the Euclidean inner product on $K^n$; a vector $c=(c_0,\dots,c_{n-1})$ is identified with $c(x)=\sum c_tx^t$. A linear code $C$ is \emph{LCD} if its hull $\Hull(C)=C\cap C^{\perp}$ is $\{0\}$ (Massey~\cite{Massey}). For $f\in K[x]$ of degree $n$, a \emph{polycyclic code associated with $f$} is an ideal of $K[x]/\langle f\rangle$; each such ideal is
+\[\langle g\rangle_n=\{a g:\deg a<n-\deg g\}\]
+for a monic divisor $g$ of $f$, with generator matrix whose rows are $x^ig$, $0\le i<n-\deg g$. For $g$ of degree $d$ let $g^{*}(x)=x^dg(x^{-1})$ be its reciprocal; $g$ is \emph{self-reciprocal} if $g^*=\lambda g$, $\lambda\in K^*$.
 
-Let $P_v=x^{2\cdot3^v}+x^{3^v}+1$, which is the cyclotomic polynomial $\Phi_{3^{v+1}}$; it is irreducible over $\F_2$ (2 is a primitive root modulo $3^{v+1}$) and self-reciprocal. The binary polycyclic codes associated with $P_v^{2^T}$ are therefore $C_j=\langle P_v^{\,j}\rangle$, $0\le j\le 2^T$, of length $n=2\cdot3^v\cdot2^T$.
-
-\begin{theorem}\label{thm:main}
-Let $q\equiv2\pmod 3$, let $g\in\F_q[x]$ be self-reciprocal of degree $d\ge1$, and let $n\ge d$ be such that $g^2\mid x^{2n}+x^n+1$. Then $C=\{a g:\deg a<n-d\}\subseteq\F_q^n$ is an LCD code.
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $K$ be a field with $\operatorname{char}K\neq3$, let $g\in K[x]$ have degree $d\le n$ and $g(0)\neq0$, and suppose that $g\,g^{*}$ divides $x^{2n}+x^n+1$. Then $\langle g\rangle_n\subseteq K^n$ is LCD.
 \end{theorem}
 
-\begin{corollary}[Conjecture of Bansal and Kewat]\label{cor:bk}
-For all $v\ge0$, $T\ge1$ and $0\le j\le 2^T$, the binary polycyclic code $\langle P_v^{\,j}\rangle$ associated with $P_v^{2^T}$ is LCD, and so is its dual. In particular (case $v=0$) every binary polycyclic code associated with $(x^2+x+1)^{2^T}=x^{2^{T+1}}+x^{2^T}+1$ is LCD.
+\begin{theorem}[Exact hull dimension]\label{thm:hull}
+Let $K$ be any field, $g\in K[x]$ of degree $d\le n$ with $g(0)\ne0$, and $M=g\,g^{*}$. Then
+\[\dim\Hull\bigl(\langle g\rangle_n\bigr)=\dim\ker\varphi,\qquad \varphi:K[x]_{<d}\times K[x]_{<d}\to K[x]/\langle M\rangle,\ (L,H)\mapsto L+x^nH \bmod M.\]
+In particular whether $\langle g\rangle_n$ is LCD depends only on $M$ and on $x^n\bmod M$.
+\end{theorem}
+
+\begin{corollary}[All divisors of trinomial powers]\label{cor:all}
+Let $a\ge1$, $T\ge0$ and $n=2a\cdot2^T$. Every binary polycyclic code associated with $f=(x^{2a}+x^a+1)^{2^T}$ is LCD, and so is its dual.
 \end{corollary}
 
-\begin{proof}[Proof of Corollary~\ref{cor:bk}]
-For $j=0$ the code is $\F_2^n$ and for $j=2^T$ it is $\{0\}$; both are LCD. Let $1\le j<2^T$, $g=P_v^{\,j}$ and $m=2\cdot 3^v$, so $n=m2^T$. Since $P_v$ is self-reciprocal, so is $g$. In characteristic $2$,
-\[x^{2n}+x^n+1=\bigl(x^{2m}+x^m+1\bigr)^{2^T}=\bigl(P_v^2\bigr)^{2^T}=P_v^{2^{T+1}},\]
-because $x^{2m}+x^m+1=x^{4\cdot3^v}+x^{2\cdot3^v}+1=P_v^2$. As $2j\le2^{T+1}$, $g^2=P_v^{2j}$ divides $x^{2n}+x^n+1$, and Theorem~\ref{thm:main} applies with $q=2$. Finally $C$ is LCD if and only if $C^\perp$ is, since $(C^\perp)^\perp=C$.
-\end{proof}
+\begin{corollary}[Conjectures of Bansal and Kewat]\label{cor:bk}
+For all $v\ge0$, $T\ge1$, every binary polycyclic code associated with $(x^{2\cdot3^v}+x^{3^v}+1)^{2^T}$ is LCD, and so is its dual \cite[Conjecture~1]{BK2}. In particular (case $v=0$) every binary polycyclic code associated with $(x^2+x+1)^{2^T}$ is LCD \cite{BK1}.
+\end{corollary}
+Corollary~\ref{cor:bk} is the case $a=3^v$ of Corollary~\ref{cor:all}. Corollary~\ref{cor:all} is new also for $a$ not a power of $3$, where $x^{2a}+x^a+1$ is reducible and can have divisors $g$ that are not self-reciprocal (e.g.\ $a=5$: $x^{10}+x^5+1=(x^2+x+1)(x^4+x+1)(x^4+x^3+1)$ over $\F_2$).
 
-\section{Proof of Theorem~\ref{thm:main}}
-
-\begin{lemma}\label{lem:form}
-If $q\equiv 2\pmod 3$ and $L,H\in\F_q[x]$ satisfy $L^2-LH+H^2=0$, then $L=H=0$.
+\section{Proofs}
+\begin{lemma}[Orthogonality as a coefficient condition]\label{lem:coef}
+Let $g$ have degree $d$ and $c\in K[x]$. For $i\ge0$ with $i+d<n$, $\langle x^ig,c\rangle=[x^{i+d}]\bigl(c\,g^{*}\bigr)$ (inner product over coordinates $0,\dots,n-1$).
 \end{lemma}
 \begin{proof}
-Suppose not; by symmetry assume $L\ne0$ and $\deg H\le\deg L=e$, with leading coefficients $\ell$ of $L$ and $h$ of $H$ ($h=0$ if $\deg H<e$). The coefficient of $x^{2e}$ in $L^2-LH+H^2$ is $\ell^2-\ell h+h^2$. If $h=0$ it equals $\ell^2\ne0$. Otherwise it is $h^2(z^2-z+1)$ with $z=\ell/h\in\F_q^*$. If $z^2-z+1=0$ then $z^3=-1$ (as $(z+1)(z^2-z+1)=z^3+1$), so the order of $z$ divides $6$; it is not $1$ ($z=1$ gives $1
-e0$) and not $2$ ($z=-1$ gives $3$, which is nonzero since $q\equiv2\pmod3$ excludes characteristic $3$). Hence $3$ divides the order of $z$, which divides $q-1$, contradicting $q\equiv2\pmod3$. In both cases the coefficient is nonzero, a contradiction.
+$[x^{i+d}](c\,g^*)=\sum_{u}c_u\,g^*_{i+d-u}=\sum_{u}c_u\,g_{u-i}$, the sum over $i\le u\le i+d<n$, which is $\sum_{t<n}(x^ig)_t\,c_t$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hull}]
+Put $k=n-d$. Since $g(0)\neq0$, $\deg g^*=d$ and $\deg M=2d$. By Lemma~\ref{lem:coef}, $ag$ ($\deg a<k$) lies in $\Hull(\langle g\rangle_n)$ if and only if the coefficients of $aM=ag\,g^*$ in positions $d,\dots,n-1$ vanish. As $\deg(aM)\le n+d-1$, this holds if and only if $aM=L+x^nH$ with $\deg L,\deg H<d$, and then $(L,H)\in\ker\varphi$. Conversely, if $(L,H)\in\ker\varphi$ then $L+x^nH=aM$ with $\deg a\le n+d-1-2d<k$, and $ag$ is in the hull. The maps $a\mapsto(L,H)$ and $(L,H)\mapsto a$ are linear and mutually inverse.
+\end{proof}
+
+By Theorem~\ref{thm:hull}, Theorem~\ref{thm:main} follows from the next statement, applied to $M=gg^*$. Write $y=x^n$ and $s=y^2+y+1$. Note that $x^{2d}M(x^{-1})=g^*\cdot g=M$.
+
+\begin{theorem}[Algebraic core]\label{thm:core}
+Let $K$ be a field with $\operatorname{char}K\neq3$. Let $M\in K[x]$ have degree $2d$, satisfy $x^{2d}M(x^{-1})=M$ and divide $s=x^{2n}+x^n+1$.\ If $L,H\in K[x]$ have degree $<d$ and $M\mid L+x^nH$, then $L=H=0$.
+\end{theorem}
+
+\begin{proof}
+\emph{Case A: $z^2-z+1$ has no root in $K$} (for example $K=\F_q$, $q\equiv2\pmod3$). Over any commutative ring
+\[L^2-LH+H^2=(L+yH)(L+y^2H)-s\,\bigl(LH+(y-1)H^2\bigr),\]
+since $y+y^2=s-1$ and $y^3=1+(y-1)s$. Hence $M\mid L^2-LH+H^2$, a polynomial of degree $\le2d-2<\deg M$, so $L^2-LH+H^2=0$. Suppose $(L,H)\neq(0,0)$; as the form is symmetric in $L,H$ we may assume $L\neq0$ and $\deg H\le\deg L$. The coefficient of $x^{2\deg L}$ in $L^2-LH+H^2$ is $\ell^2$ if $\deg H<\deg L$, and $h^2(z^2-z+1)$ with $z=\ell/h$ if the degrees are equal ($\ell,h$ the leading coefficients). Both are nonzero, a contradiction. So $L=H=0$.
+
+\emph{Case B: $K$ contains $\omega$ with $\omega^2+\omega+1=0$} (for example $\F_q$, $q\equiv1\pmod3$; if $z^2-z+1$ has a root $z$, take $\omega=-z$). Then $s=(y-\omega)(y-\omega^2)$. We first show: if $r^2+r+1=0$, $\deg A<d$ and $M\mid A\,(y-r)$, then $A=0$. Let $N=d-1+n$ and $A^\#=x^{d-1}A(x^{-1})$. Writing $A(y-r)=MQ$ (where $\deg Q\le N-2d$ if $Q\neq0$; if $Q=0$ then $A=0$) and substituting $x\mapsto x^{-1}$, multiplied by $x^N$, gives $A^\#(1-ry)=x^{2d}M(x^{-1})\cdot x^{N-2d}Q(x^{-1})=M\cdot Q^\#$, so $M\mid A^\#(1-ry)$. Then
+\[M\ \Big|\ A\cdot A^\#(1-ry)+r\,A^\#\cdot A(y-r)=(1-r^2)\,AA^\#.\]
+Now $1-r^2\neq0$: otherwise $r^2=1$ and $r+2=0$, so $3=4-1=r^2-1=0$. Hence $M\mid AA^\#$, which has degree $\le2d-2<2d$, so $AA^\#=0$ and $A=0$.
+
+Apply this twice. From $(L+yH)(y-\omega^2)=(L+\omega H)(y-\omega^2)+H\,s$ we get $M\mid(L+\omega H)(y-\omega^2)$, so $L+\omega H=0$ (take $r=\omega^2$, which also satisfies $r^2+r+1=0$). Likewise $M\mid(L+\omega^2H)(y-\omega)$ gives $L+\omega^2H=0$. Subtracting, $(\omega-\omega^2)H=0$; and $\omega\neq\omega^2$, since $\omega=\omega^2$ forces $\omega\in\{0,1\}$ and then $1=0$ or $3=0$. So $H=0$ and $L=0$.
+
+Every field is in Case A or Case B, which proves the theorem.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Put $k=n-d$ and let $c=ag\in C\cap C^\perp$ with $\deg a<k$; we show $a=0$.
-
-\emph{Step 1 (orthogonality as a coefficient condition).} For $0\le i<k$,
-\[\langle x^ig,\,ag\rangle=\sum_s g_s\,(ag)_{i+s}=[x^i]\bigl((ag)(x)\,g(x^{-1})\bigr)=\lambda\,[x^{i+d}]\bigl(a\,g^2\bigr),\]
-using $g(x^{-1})=\lambda x^{-d}g(x)$. Hence the coefficients of $ag^2$ in positions $d,d+1,\dots,n-1$ vanish.
-
-\emph{Step 2.} Since $\deg(ag^2)\le k-1+2d=n+d-1$, we can write $ag^2=L+x^nH$ with $\deg L<d$ and $\deg H<d$. In particular $g^2\mid L+x^nH$.
-
-\emph{Step 3.} Put $y=x^n$ and $s=y^2+y+1$. Over any commutative ring,
-\[L^2-LH+H^2=(L+yH)(L+y^2H)-s\,\bigl(LH+(y-1)H^2\bigr),\]
-because $(L+yH)(L+y^2H)=L^2+(y+y^2)LH+y^3H^2$, $y+y^2=s-1$ and $y^3=1+(y-1)s$. Both terms on the right are divisible by $g^2$ (the first by Step~2, the second by hypothesis), so $g^2\mid L^2-LH+H^2$. This polynomial has degree at most $2d-2<\deg g^2$, so it is $0$.
-
-\emph{Step 4.} By Lemma~\ref{lem:form}, $L=H=0$, so $ag^2=0$ and $a=0$.
+Take $ag\in\Hull(\langle g\rangle_n)$. By the proof of Theorem~\ref{thm:hull}, $agg^*=L+x^nH$ with $\deg L,\deg H<d$ and $gg^*\mid L+x^nH$. Theorem~\ref{thm:core} gives $L=H=0$, so $a=0$. (If $d=0$ then $L=H=0$ trivially.)
 \end{proof}
 
-\begin{remark}
-The hypothesis $q\equiv2\pmod 3$ is used only in Lemma~\ref{lem:form}. It cannot simply be dropped: over $\F_3$, $x^2+x+1=(x-1)^2$, and the codes $\langle (x^2+x+1)^j\rangle\subseteq\F_3^{9}$ ($1\le j\le4$) and $\langle x^2+x+1\rangle\subseteq\F_3^3$ are not LCD (computed). The proof also shows where the trinomial structure enters: what matters is only that $x^n$ is a root of $z^2+z+1$ modulo $g^2$. For the irreducible self-reciprocal $\Phi_5=x^4+x^3+x^2+x+1$, where $x^n$ has order $5$ modulo $\Phi_5$, many codes associated with $\Phi_5^{2^T}$ are not LCD (e.g.\ $\langle\Phi_5\rangle$ of length $8$; computed).
+\begin{proof}[Proof of Corollary~\ref{cor:all}]
+Let $P=x^{2a}+x^a+1$ and $f=P^{2^T}$. In characteristic $2$, $f^2=P^{2^{T+1}}=x^{2n}+x^n+1$. Since $P^*=P$, also $f^*=f$. Let $g\mid f$ with $\deg g<n$ (if $\deg g=n$ the code is $\{0\}$). Then $g(0)\ne0$ because $f(0)=1$, and $f=gh$ gives $f=f^*=g^*h^*$, so $g^*\mid f$ and $gg^*\mid f^2=x^{2n}+x^n+1$. Theorem~\ref{thm:main} applies. Finally $C$ is LCD if and only if $C^\perp$ is.
+\end{proof}
+
+\begin{remark}[The characteristic $3$ is a true exception]
+Over $\F_3$, $x^2+x+1=(x-1)^2$, $\omega=1$, and both arguments break. Indeed, among the $180$ codes $\langle g\rangle_n\subseteq\F_3^n$ with $n\le12$ and $gg^*\mid x^{2n}+x^n+1$, $98$ are not LCD (computed). Theorem~\ref{thm:hull} still gives their hull dimensions exactly.
+\end{remark}
+
+\begin{remark}[Where the trinomial enters]
+By Theorem~\ref{thm:hull}, only the relation $x^{2n}+x^n+1\equiv0\pmod{gg^*}$ is used. For the self-reciprocal irreducible $\Phi_5=x^4+x^3+x^2+x+1$, where $x^n$ has order $5$ modulo $\Phi_5$, many codes associated with $\Phi_5^{2^T}$ are not LCD (e.g.\ $\langle\Phi_5\rangle_8$; computed).
 \end{remark}
 
 \section{Verification}
 \begin{itemize}
-\item \textbf{Lean.} Steps~3--4 for $q=2$ (the identity, the divisibility and degree argument, and Lemma~\ref{lem:form} over $\F_2$) are formalised as \texttt{lcd\_core} in Lean~4.36 with Mathlib (file \texttt{LcdKey.lean}); \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A mutated statement (hypothesis $g\mid x^{2n}+x^n+1$ instead of $g^2\mid\cdots$) does not compile.
-\item \textbf{Computation, program 1} (Python, exact $\F_2$): $C$ is LCD iff $GG^{\mathsf T}$ is invertible, $G$ the generator matrix with rows $x^ig$. All codes for $v=0$, $T\le7$; for $\Phi_9,\Phi_{27}$ with $T\le4$; all LCD.
-\item \textbf{Computation, program 2} (C, different method: a basis of $C^\perp$ from the reduced row echelon form of $G$, then $\operatorname{rank}[G;C^\perp]=n$): all codes $1\le j<2^T$ for $v=0,T\le9$; $v=1,T\le7$; $v=2,T\le6$ (lengths up to $1152$); all LCD. Run on $\Phi_5$ as a control, it reports exactly the same non-LCD exponents as program~1.
-\item \textbf{$q$-ary check} (Python, exact $\F_q$): $g=(x^2+x+1)^j$, $n=q^s$ ($s=1,2$, $2j\le n$): all LCD for $q=5,11$, consistent with Theorem~\ref{thm:main}.
+\item \textbf{Lean (whole theorem).} File \texttt{LcdFull.lean} (Lean~4.36, Mathlib) proves \texttt{lcd\_of\_dvd}: for every field $K$ with $(3:K)\neq0$, every $g$ with $g(0)\ne0$, $\deg g\le n$ and $g\cdot\mathrm{reverse}(g)\mid X^{2n}+X^n+1$, and every $a$ with $\deg a+\deg g<n$: if $\sum_{t<n}(X^ig)_t\,(ag)_t=0$ for all $i<n-\deg g$, then $a=0$. This is Theorem~\ref{thm:main} at the level of codewords, including Lemma~\ref{lem:coef}, the decomposition $aM=L+x^nH$ and both cases of Theorem~\ref{thm:core}. It also proves \texttt{binary\_lcd}, Corollary~\ref{cor:all} for every divisor $g$ of $(X^{2a}+X^a+1)^{2^T}$ over $\F_2$. \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. Two mutated files do not compile: hypothesis $g\mid X^{2n}+X^n+1$ in place of $gg^*\mid\cdots$, and the hypothesis $(3:K)\neq0$ removed.
+\item \textbf{Program 1} (Python, exact $\F_2$, $C$ is LCD iff $GG^{\mathsf T}$ is invertible): all codes for $v=0$, $T\le7$, and for $\Phi_9,\Phi_{27}$, $T\le4$; all LCD.
+\item \textbf{Program 2} (C, a different method: a basis of $C^\perp$ from the row echelon form of $G$, then $\operatorname{rank}[G;C^\perp]=n$): all codes $\langle P_v^j\rangle$, $1\le j<2^T$, for $v=0,T\le9$; $v=1,T\le7$; $v=2,T\le6$ (lengths up to $1152$); all LCD. On the control $\Phi_5$ it reports exactly the same non-LCD codes as program~1.
+\item \textbf{All divisors} (Python, exact $\F_2$, Gram rank): every divisor $g$ with $\deg g<n$ of $(x^{2a}+x^a+1)^{2^T}$, $1\le a\le12$, $0\le T\le2$: $1510$ codes, all LCD, including $1010$ with $g$ not self-reciprocal.
+\item \textbf{Theorem~\ref{thm:hull}} against the direct Gram rank over $\F_2$: $6000$ random pairs $(g,n)$, $\deg g\le9$, $n\le\deg g+35$; $3737$ with nonzero hull; no mismatch.
+\item \textbf{Other fields} (Python, exact $\F_p$): every divisor $g$ of $x^{2n}+x^n+1$ with $gg^*\mid x^{2n}+x^n+1$, $\deg g\le n$: all LCD for $p=5,11,17,7$ ($n\le12$) and $p=13,19,31,37$ ($n\le10$), in total more than $64{,}000$ codes, almost all with $g$ not self-reciprocal; for $p=3$, $98$ of $180$ are not LCD.
 \end{itemize}
-Code, data and the Lean file accompany this note.
+
+\paragraph{Changes from version 1.0.} Version 1.0 proved Theorem~\ref{thm:main} for self-reciprocal $g$ and $q\equiv2\pmod3$, and Corollary~\ref{cor:bk}, with only the algebraic core checked in Lean. Version 1.1 adds Theorem~\ref{thm:hull}, Case B (characteristic $\neq3$ in general), non-self-reciprocal generators, Corollary~\ref{cor:all}, and the full Lean formalisation.
 
 \paragraph{Acknowledgement and AI disclosure.} Computations and drafting were assisted by an AI system (Claude, Anthropic); all results were checked as described above.
 

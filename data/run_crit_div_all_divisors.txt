@@ -1,0 +1,36 @@
+a=1 T=0 n=2 factors=[('111', 1)] selfrec divisors 1 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=1 T=1 n=4 factors=[('111', 1)] selfrec divisors 2 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=1 T=2 n=8 factors=[('111', 1)] selfrec divisors 4 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=2 T=0 n=4 factors=[('111', 2)] selfrec divisors 2 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=2 T=1 n=8 factors=[('111', 2)] selfrec divisors 4 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=2 T=2 n=16 factors=[('111', 2)] selfrec divisors 8 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=3 T=0 n=6 factors=[('1001001', 1)] selfrec divisors 1 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=3 T=1 n=12 factors=[('1001001', 1)] selfrec divisors 2 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=3 T=2 n=24 factors=[('1001001', 1)] selfrec divisors 4 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=4 T=0 n=8 factors=[('111', 4)] selfrec divisors 4 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=4 T=1 n=16 factors=[('111', 4)] selfrec divisors 8 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=4 T=2 n=32 factors=[('111', 4)] selfrec divisors 16 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=5 T=0 n=10 factors=[('111', 1), ('10011', 1), ('11001', 1)] selfrec divisors 3 nonLCD 0 | non-selfrec 4 nonLCD 0
+a=5 T=1 n=20 factors=[('111', 1), ('10011', 1), ('11001', 1)] selfrec divisors 8 nonLCD 0 | non-selfrec 18 nonLCD 0
+a=5 T=2 n=40 factors=[('111', 1), ('10011', 1), ('11001', 1)] selfrec divisors 24 nonLCD 0 | non-selfrec 100 nonLCD 0
+a=6 T=0 n=12 factors=[('1001001', 2)] selfrec divisors 2 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=6 T=1 n=24 factors=[('1001001', 2)] selfrec divisors 4 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=6 T=2 n=48 factors=[('1001001', 2)] selfrec divisors 8 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=7 T=0 n=14 factors=[('111', 1), ('1010111', 1), ('1110101', 1)] selfrec divisors 3 nonLCD 0 | non-selfrec 4 nonLCD 0
+a=7 T=1 n=28 factors=[('111', 1), ('1010111', 1), ('1110101', 1)] selfrec divisors 8 nonLCD 0 | non-selfrec 18 nonLCD 0
+a=7 T=2 n=56 factors=[('111', 1), ('1010111', 1), ('1110101', 1)] selfrec divisors 24 nonLCD 0 | non-selfrec 100 nonLCD 0
+a=8 T=0 n=16 factors=[('111', 8)] selfrec divisors 8 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=8 T=1 n=32 factors=[('111', 8)] selfrec divisors 16 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=8 T=2 n=64 factors=[('111', 8)] selfrec divisors 32 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=9 T=0 n=18 factors=[('1000000001000000001', 1)] selfrec divisors 1 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=9 T=1 n=36 factors=[('1000000001000000001', 1)] selfrec divisors 2 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=9 T=2 n=72 factors=[('1000000001000000001', 1)] selfrec divisors 4 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=10 T=0 n=20 factors=[('111', 2), ('10011', 2), ('11001', 2)] selfrec divisors 8 nonLCD 0 | non-selfrec 18 nonLCD 0
+a=10 T=1 n=40 factors=[('111', 2), ('10011', 2), ('11001', 2)] selfrec divisors 24 nonLCD 0 | non-selfrec 100 nonLCD 0
+a=10 T=2 n=80 factors=[('111', 2), ('10011', 2), ('11001', 2)] selfrec divisors 80 nonLCD 0 | non-selfrec 648 nonLCD 0
+a=11 T=0 n=22 factors=[('111', 1), ('10010101001', 1), ('11000100011', 1)] selfrec divisors 7 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=11 T=1 n=44 factors=[('111', 1), ('10010101001', 1), ('11000100011', 1)] selfrec divisors 26 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=11 T=2 n=88 factors=[('111', 1), ('10010101001', 1), ('11000100011', 1)] selfrec divisors 124 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=12 T=0 n=24 factors=[('1001001', 4)] selfrec divisors 4 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=12 T=1 n=48 factors=[('1001001', 4)] selfrec divisors 8 nonLCD 0 | non-selfrec 0 nonLCD 0
+a=12 T=2 n=96 factors=[('1001001', 4)] selfrec divisors 16 nonLCD 0 | non-selfrec 0 nonLCD 0
