@@ -1,0 +1,50 @@
+C:\Users\ASUS\AppData\Local\Programs\Python\Python314\Lib\site-packages\sympy\polys\polytools.py:6282: SymPyDeprecationWarning: 
+
+Ordered comparisons with modular integers are deprecated.
+
+            Use e.g. int(a) < int(b) instead of a < b.
+
+See https://docs.sympy.org/latest/explanation/active-deprecations.html#modularinteger-compare
+for details.
+
+This has been deprecated since SymPy version 1.13. It
+will be removed in a future version of SymPy.
+
+  return sorted(factors, key=key)
+OK   factorisation of x^10+x^5+1 over F_2: [7, 19, 25] 
+OK   program 1: codes checked (v=0,T<=7; v=1,T<=5; v=2,T<=4): 330 
+OK   program 1: non-LCD codes: 0 
+OK   program 2: codes checked: 1380 
+OK   program 2: non-LCD codes: 0 
+OK   program 2: largest length: 1152 
+OK   all divisors: codes: 1510 
+OK   all divisors: generator not self-reciprocal: 1010 
+OK   all divisors: non-LCD: 0 
+OK   hull formula: nonzero hulls among 6000: 3737 
+OK   hull formula: mismatches: 0 
+OK   Phi5 control T=1: [1] 
+OK   Phi5 control T=2: [2] 
+OK   Phi5 control T=3: [1, 3, 4, 5, 7] 
+OK   Phi5 control T=4: [2, 5, 6, 7, 8, 9, 10, 11, 14] 
+OK   hull dim of <Phi_5>_8: (2, 2) 
+OK   Phi_5^2 and x^8 mod Phi_5^2: (341, 85) 
+OK   cyclic parents not LCD (v=0,T<=3; v=1,T<=2): (True, 15) 
+OK   F_5: codes: 42 
+OK   F_7: codes: 447 
+OK   F_11: codes: 103 
+OK   F_17: codes: 64 
+OK   F_13: codes: 998 
+OK   F_19: codes: 1820 
+OK   F_31: codes: 59588 
+OK   F_37: codes: 1712 
+OK   odd p != 3: total codes: 64774 
+OK   odd p != 3: self-reciprocal generators: 18 
+OK   odd p != 3: non-LCD: 0 
+OK   F_3: codes, non-LCD: (180, 98) 
+OK   F_3: Proposition char 3 (hull = deg gcd - d) on all 180 codes, mismatches: 0 
+OK   F_3 example (x^2+x+2)^2, n=8: divisibility, not self-reciprocal, hull dim: (True, True, True, 0) 
+OK   Mut1 counterexample: (0, 27, 1, True) 
+OK   F_3 example <x-1>_3: hull dim: 1 
+OK   F_3 example: (1,1,1) is in the code and orthogonal to the generators: (0, 0, 0) 
+OK   Lean: no sorry, 362 lines: (False, 362) 
+ALL OK

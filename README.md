@@ -3,11 +3,11 @@
 **Proves Conjecture 1 of S. Bansal and P. K. Kewat, *On the Hamming distance and LCD properties of binary
 polycyclic codes and their duals*, arXiv:2605.12097 (2026). It also proves the case v = 0, (x²+x+1)^{2^T},
 which they conjectured in Finite Fields Appl. 110 (2026) 102741, doi:10.1016/j.ffa.2025.102741.
-Version 1.1 generalises the result to every field of characteristic ≠ 3 and to all generators, and the whole
-theorem is checked in Lean 4.**
+Version 1.1 generalised the result to every field of characteristic ≠ 3 and to all generators, with a Lean 4 proof.
+Version 1.2 adds the full journal-style paper (submitted-form manuscript for Finite Fields Appl.), an exact hull dimension and LCD criterion in characteristic 3, and an audit script that recomputes every number in the paper.**
 
 Author: Nathan Orlando Gowda (Universitas Padjadjaran). Zenodo (all versions): [doi:10.5281/zenodo.24851004](https://doi.org/10.5281/zenodo.24851004).
-Note: [paper/gowda_polycyclic_lcd.pdf](paper/gowda_polycyclic_lcd.pdf).
+Paper: [paper/paper.pdf](paper/paper.pdf) (source `paper/paper.tex`).
 
 ## Results
 
@@ -21,6 +21,7 @@ g*(x) = x^{deg g} g(1/x) (the reciprocal of g).
 * **Corollary (binary, all divisors).** For all a ≥ 1 and T ≥ 0, *every* binary polycyclic code associated
   with (x^{2a}+x^a+1)^{2^T} is LCD, and so is its dual. The case a = 3^v is the Bansal–Kewat conjecture.
 * **Characteristic 3 is a true exception:** over F₃, 98 of 180 such codes are not LCD.
+* **Characteristic 3, exact (new in v1.2).** If char K = 3, n = 3^e m (3 ∤ m) and g·g* | x^{2n}+x^n+1 = (x^n−1)², then dim Hull(⟨g⟩_n) = deg gcd(g·g*, x^n−1) − deg g = ½ Σ_p deg p · min(μ_p, 2·3^e − μ_p), μ_p = v_p(g g*); LCD ⟺ gcd(g g*, (x^n−1)²/(g g*)) = 1. Proof in the paper; checked on all F₃ codes with n ≤ 12 by the audit and for n ≤ 40 (partly sampled) and F₉ in `code/char3/`.
 
 **Proof idea.** A codeword in C ∩ C^⊥ gives polynomials L, H of degree < d = deg g with g·g* | L + x^n H.
 If z²−z+1 has no root in K, then g·g* also divides L² − LH + H², which has too small a degree, so it is 0, and
@@ -32,7 +33,9 @@ L = H = 0.
 
 | File | What it is |
 |---|---|
-| `paper/gowda_polycyclic_lcd.pdf` (`.tex`) | the note (v1.1): statements, full proofs, verification |
+| `paper/paper.pdf` (`paper.tex`) | the paper (v1.2): statements, full proofs, computations, Lean section |
+| `paper/audit.py` (+ `paper/code/lcd2*.c`) | recomputes every number printed in the paper; prints ALL OK (`python -I audit.py`, needs sympy and gcc; the F_31 census takes several minutes) |
+| `code/char3/` | characteristic-3 scripts, output and `RESULT.md` |
 | `lean/LcdFull.lean` | **Lean 4.36 + Mathlib, the whole theorem.** `lcd_of_dvd` covers every field with (3:K) ≠ 0 at the codeword level. `binary_lcd` covers every divisor of (X^{2a}+X^a+1)^{2^T} over F₂. `#print axioms` reports only propext, Classical.choice and Quot.sound |
 | `lean/LcdFullMut1.lean`, `LcdFullMut2.lean` | mutation controls (g ∣ … instead of g·g* ∣ …; hypothesis (3:K) ≠ 0 removed); neither compiles |
 | `lean/LcdKey.lean`, `LcdKeyMut.lean` | v1.0: the algebraic core over F₂ only, plus its mutation |

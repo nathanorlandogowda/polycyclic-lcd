@@ -1,0 +1,15 @@
+{
+  "title": "Polycyclic codes associated with powers of x^{2a}+x^a+1 are LCD: code, data and Lean formalisation (v1.2)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Proof of the Bansal-Kewat conjecture (arXiv:2605.12097, Conjecture 1; and the case v=0 from Finite Fields Appl. 110 (2026) 102741) that all binary polycyclic codes associated with (x^{2*3^v}+x^{3^v}+1)^{2^T} are LCD. v1.2: full journal-style paper; main theorem for every field of characteristic different from 3 and every generator g with g g* | x^{2n}+x^n+1; exact hull-dimension formula; exact hull dimension and LCD criterion in characteristic 3; Lean 4 formalisation; audit script. Computations and drafting were assisted by an AI system; all results were checked as described in the paper.",
+  "version": "1.2",
+  "license": "cc-by-4.0",
+  "creators": [{"name": "Gowda, Nathan Orlando", "affiliation": "Universitas Padjadjaran", "orcid": "0009-0008-6953-8905"}],
+  "keywords": ["polycyclic codes", "LCD codes", "hull", "finite fields", "Lean 4"],
+  "related_identifiers": [
+    {"identifier": "arXiv:2605.12097", "relation": "references", "resource_type": "publication-preprint"},
+    {"identifier": "10.1016/j.ffa.2025.102741", "relation": "references", "resource_type": "publication-article"},
+    {"identifier": "https://github.com/nathanorlandogowda/polycyclic-lcd", "relation": "isSupplementedBy", "scheme": "url"}
+  ]
+}

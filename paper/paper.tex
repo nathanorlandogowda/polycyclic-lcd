@@ -1,0 +1,347 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Hull}{\operatorname{Hull}}
+\newcommand{\lc}{\operatorname{lc}}
+
+\journal{Finite Fields and Their Applications}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Polycyclic codes associated with powers of \texorpdfstring{$x^{2a}+x^{a}+1$}{x\^{}(2a)+x\^{}a+1} are LCD}
+
+\author{Nathan Orlando Gowda\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+\ead{nathan25002@mail.unpad.ac.id}
+\address{Digital Business Study Program, Faculty of Economics and Business, Universitas Padjadjaran, Jl.\ Ir.\ Soekarno km 21, Jatinangor, Sumedang 45363, West Java, Indonesia}
+
+\begin{abstract}
+Bansal and Kewat conjectured, on the basis of computations, that every binary polycyclic code associated with $\bigl(x^{2\cdot3^v}+x^{3^v}+1\bigr)^{2^T}$, $v\ge0$, $T\ge1$, is a linear complementary dual (LCD) code; the case $v=0$ had been raised earlier in this journal. We prove a more general statement. Let $K$ be a field of characteristic different from $3$, and let $g\in K[x]$ satisfy $g(0)\neq0$ and $\deg g\le n$. If $g\,g^{*}$ divides $x^{2n}+x^n+1$, where $g^{*}$ is the reciprocal polynomial of $g$, then the code $\{ag:\deg a<n-\deg g\}\subseteq K^n$ is LCD. Consequently, for all $a\ge1$ and $T\ge0$, every binary polycyclic code associated with $(x^{2a}+x^a+1)^{2^T}$ is LCD, whether or not its generator polynomial is self-reciprocal; the conjecture is the case $a=3^v$. For arbitrary $g$ with $g(0)\ne0$ we express the hull dimension of $\{ag:\deg a<n-\deg g\}$ as the nullity of an explicit linear map of size $2\deg g$, which depends only on $g\,g^*$ and $x^n \bmod g\,g^*$. The hypothesis on the characteristic cannot be removed: over $\F_3$ the analogous codes are often not LCD, and for fields of characteristic $3$ we determine their hull dimension exactly and characterise the LCD ones. The main theorem and the binary corollary, stated for codewords of $\{ag\}$, have been formalised in the Lean~4 proof assistant.
+\end{abstract}
+
+\begin{keyword}
+Polycyclic code \sep LCD code \sep Hull \sep Reciprocal polynomial \sep Trinomial \sep Formal verification
+\MSC[2020] 94B15 \sep 94B05 \sep 11T71 \sep 12E05
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+
+Let $K$ be a field and let $\langle u,w\rangle=\sum_{t=0}^{n-1}u_tw_t$ be the Euclidean inner product on $K^n$. A linear code $C\subseteq K^n$ is a \emph{linear complementary dual} (LCD) code if its \emph{hull} $\Hull(C)=C\cap C^{\perp}$ is $\{0\}$. LCD codes were introduced by Massey~\cite{Massey}, who showed that they give an optimum linear coding solution for the two-user binary adder channel; Carlet and Guilley~\cite{CG} showed their use against side-channel attacks. Carlet, Mesnager, Tang, Qi and Pellikaan~\cite{CMTQP} proved that for $q>3$ every linear code over $\F_q$ is equivalent to an LCD code, so the binary and ternary cases are the ones in which the LCD property is a genuine restriction.
+
+For cyclic codes there is a clean criterion: Yang and Massey~\cite{YM} characterised LCD cyclic codes by their generator polynomial $g$: it must be self-reciprocal, with a condition on the multiplicities of its irreducible factors relative to $x^N-1$. \emph{Polycyclic codes}, introduced by L\'opez-Permouth, Parra-Avila and Szabo~\cite{LPS}, replace $x^N-1$ by an arbitrary polynomial $f$ of degree $n$: a polycyclic code associated with $f$ is an ideal of $K[x]/\langle f\rangle$, viewed as a subspace of $K^n$ through coefficient vectors. Polycyclic codes associated with trinomials have recently received attention~\cite{ALY,SLZXZ,BK1,BK2}. As Bansal and Kewat note~\cite{BK2}, for polycyclic codes there is no equally simple general LCD criterion, and their LCD property has been decided family by family.
+
+Bansal and Kewat~\cite{BK1} studied binary polycyclic codes associated with $(x^2+x+1)^{2^\eta}$ and, on the basis of computations, conjectured that all of them are LCD. In~\cite{BK2} they considered the self-reciprocal irreducible trinomials
+\[P_v=x^{2\cdot3^v}+x^{3^v}+1\in\F_2[x],\qquad v\ge0,\]
+determined the minimum distance of all binary polycyclic codes associated with $P_v^{2^T}$, proved the LCD property for the codes $\langle P_v^{2^r}\rangle$, $0\le r\le T-1$, $\langle P_v^{2^T-2^{T-r}}\rangle$, $2\le r\le T$, and $\langle P_v^{3}\rangle$ ($T\ge3$) \cite[Theorems~24--26]{BK2}, and stated the following conjecture.
+
+\begin{conjecture}[{\cite[Conjecture~1]{BK2}}]\label{conj}
+All binary polycyclic codes associated with $\bigl(x^{2\cdot3^v}+x^{3^v}+1\bigr)^{2^T}$, where $v\ge0$, $T\ge1$, are LCD codes.
+\end{conjecture}
+
+In this paper we prove Conjecture~\ref{conj} and a considerably more general statement. For $g\in K[x]$ of degree $d\le n$ write
+\begin{equation}\label{eq:code}
+\langle g\rangle_n=\{ag:\ a\in K[x],\ \deg a<n-d\}\subseteq K^n,
+\end{equation}
+identifying a polynomial of degree $<n$ with its coefficient vector, and let $g^*(x)=x^dg(x^{-1})$ be the reciprocal of $g$. Every ideal of $K[x]/\langle f\rangle$ is of the form $\langle g\rangle_n$ with $g$ a monic divisor of $f$, $n=\deg f$; conversely, every code $\langle g\rangle_n$ with $g$ monic and $g(0)\neq0$ is polycyclic, associated for instance with $f=g\,(x^{n-d}-1)$ if $d<n$ and with $f=g$ if $d=n$; in both cases $f(0)\neq0$.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $K$ be a field with $\operatorname{char}K\neq3$, and let $g\in K[x]$ have degree $d\le n$ and $g(0)\neq0$. If $g\,g^{*}$ divides $x^{2n}+x^n+1$, then $\langle g\rangle_n$ is an LCD code.
+\end{theorem}
+
+The generator $g$ need not be self-reciprocal, and $K$ need not be finite. The next result, valid over every field, explains where the trinomial $x^{2n}+x^n+1$ enters. We write $K[x]_{<d}$ for the space of polynomials of degree less than $d$.
+
+\begin{theorem}[Hull dimension]\label{thm:hull}
+Let $K$ be any field, $g\in K[x]$ of degree $d\le n$ with $g(0)\ne0$, and $M=g\,g^{*}$. Then
+$\dim\Hull\bigl(\langle g\rangle_n\bigr)=\dim\ker\varphi$, where $\varphi$ is the $K$-linear map
+\[\varphi:K[x]_{<d}\times K[x]_{<d}\to K[x]/\langle M\rangle,\qquad (L,H)\mapsto L+x^nH \bmod M.\]
+In particular, whether $\langle g\rangle_n$ is LCD depends only on $M$ and on $x^n\bmod M$.
+\end{theorem}
+
+Theorem~\ref{thm:main} applies to all divisors of the powers of a family of trinomials at once.
+
+\begin{corollary}[All divisors of trinomial powers]\label{cor:all}
+Let $a\ge1$, $T\ge0$ and $n=2a\cdot2^T$. Every binary polycyclic code associated with $(x^{2a}+x^a+1)^{2^T}$ is LCD, and so is its Euclidean dual.
+\end{corollary}
+
+\begin{corollary}\label{cor:bk}
+Conjecture~\ref{conj} is true: for all $v\ge0$ and $T\ge1$, every binary polycyclic code associated with $P_v^{2^T}$, and its dual, is LCD. In particular every binary polycyclic code associated with $(x^2+x+1)^{2^T}$ is LCD.
+\end{corollary}
+
+Corollary~\ref{cor:bk} is the case $a=3^v$ of Corollary~\ref{cor:all}. For $a$ not a power of $3$, $x^{2a}+x^a+1$ is reducible over $\F_2$ and can have divisors that are not self-reciprocal; for example
+\[x^{10}+x^5+1=(x^2+x+1)(x^4+x+1)(x^4+x^3+1),\]
+and $(x^4+x+1)^*=x^4+x^3+1$. Corollary~\ref{cor:all} covers these generators as well.
+
+The proof of Theorem~\ref{thm:main} has two cases. If $z^2-z+1$ has no root in $K$, an identity shows that, when $g\,g^*\mid x^{2n}+x^n+1$, $L^2-LH+H^2$ is divisible by $g\,g^*$ whenever $L+x^nH$ is, and a degree argument finishes the proof. If $K$ contains a primitive cube root of unity $\omega$, the trinomial splits as $(x^n-\omega)(x^n-\omega^2)$ and a reflection argument, which uses that $g\,g^*$ is self-reciprocal, gives the result. The characteristic~$3$ is excluded for a reason: there $x^2+x+1=(x-1)^2$, and we give small codes over $\F_3$ that satisfy the divisibility hypothesis but are not LCD. In characteristic~$3$ we compute the hull dimension exactly (Proposition~\ref{prop:char3}): under the same divisibility hypothesis the code is LCD if and only if $g\,g^*$ and $(x^n-1)^2/(g\,g^*)$ are coprime, a condition of Yang--Massey type (Section~\ref{sec:char3}). Theorem~\ref{thm:hull} also shows why the codes associated with powers of other self-reciprocal irreducible polynomials, such as $x^4+x^3+x^2+x+1$, need not be LCD.
+
+Theorem~\ref{thm:main} and Corollary~\ref{cor:all} have been formalised in Lean~4 with Mathlib~\cite{Lean4,Mathlib}, in the form `a codeword $ag$ orthogonal to every row $x^ig$ of the generator matrix is zero' (Section~\ref{sec:lean}). The theorems were also tested, and every number in the paper recomputed, by computer (Section~\ref{sec:comp}).
+
+The paper is organised as follows. Section~\ref{sec:prelim} fixes notation and translates orthogonality into a coefficient condition. Section~\ref{sec:hull} proves Theorem~\ref{thm:hull}, Section~\ref{sec:main} proves Theorem~\ref{thm:main} and the corollaries. Section~\ref{sec:char3} treats the characteristic~$3$ and discusses other polynomials and the relation with the Yang--Massey criterion. Sections~\ref{sec:comp} and~\ref{sec:lean} report the computations and the formal proof.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $K$ is a field, $n\ge1$, and polynomials of degree $<n$ are identified with vectors of $K^n$ via $c(x)=\sum_{t=0}^{n-1}c_tx^t\leftrightarrow(c_0,\dots,c_{n-1})$. For a polynomial $c$ we write $c_t$ or $[x^t]c$ for the coefficient of $x^t$ (zero if $t<0$ or $t>\deg c$), and $\deg0=-\infty$.
+
+Let $g\in K[x]$ have degree $d\le n$, and put $k=n-d$. The code $\langle g\rangle_n$ of~\eqref{eq:code} has dimension $k$ and generator matrix whose rows are $x^ig$, $0\le i<k$. If $f$ is monic of degree $n$ and $g$ is a monic divisor of $f$, the ideal generated by $g$ in $K[x]/\langle f\rangle$ is $\langle g\rangle_n$; every ideal of $K[x]/\langle f\rangle$ is of this form for a unique monic $g\mid f$ \cite{LPS}. Following~\cite{BK2}, the dual of such a code is its Euclidean dual in $K^n$. Since $\Hull(C)=\Hull(C^\perp)$, a code is LCD if and only if its dual is.
+
+For $g$ of degree $d$ with $g(0)\ne0$ the reciprocal $g^*(x)=x^dg(x^{-1})$ has degree $d$, $g^*(0)\neq0$, $g^{**}=g$, and $(gh)^*=g^*h^*$. A polynomial $g$ is \emph{self-reciprocal} if $g^*=\lambda g$ for some $\lambda\in K^\times$. The product $M=g\,g^*$ has degree $2d$ and satisfies $x^{2d}M(x^{-1})=g^*g=M$.
+
+\begin{lemma}[Orthogonality as a coefficient condition]\label{lem:coef}
+Let $g\in K[x]$ be nonzero of degree $d$ and let $c\in K[x]$. For every $i\ge0$ with $i+d<n$,
+\[\langle x^ig,\,c\rangle=[x^{i+d}]\bigl(c\,g^{*}\bigr).\]
+\end{lemma}
+
+\begin{proof}
+Since $g^*_s=g_{d-s}$ for $0\le s\le d$,
+\[[x^{i+d}](c\,g^*)=\sum_{u}c_u\,g^*_{i+d-u}=\sum_{u=i}^{i+d}c_u\,g_{u-i}.\]
+The vector $x^ig$ has entries $(x^ig)_t=g_{t-i}$, nonzero only for $i\le t\le i+d$, and $i+d<n$; hence the last sum is $\sum_{t=0}^{n-1}(x^ig)_t\,c_t=\langle x^ig,c\rangle$.
+\end{proof}
+
+\section{The hull dimension}\label{sec:hull}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hull}]
+Let $k=n-d$. If $k=0$ the code is $\{0\}$; the domain of $\varphi$ has dimension $2d=2n$ and, since $\deg(L+x^nH)<n+d=2d=\deg M$, $\varphi$ is injective, so both sides are $0$. Assume $k\ge1$. A codeword $ag$ ($\deg a<k$) lies in $C^\perp$ if and only if it is orthogonal to the rows $x^ig$, $0\le i<k$, of a generator matrix. By Lemma~\ref{lem:coef} with $c=ag$, this holds if and only if the coefficients of $aM=ag\,g^*$ in the positions $d,d+1,\dots,n-1$ vanish. Since $\deg(aM)\le k-1+2d=n+d-1$, this is equivalent to
+\begin{equation}\label{eq:LH}
+aM=L+x^nH\qquad\text{with }\deg L<d,\ \deg H<d,
+\end{equation}
+and then $(L,H)\in\ker\varphi$. Conversely, let $(L,H)\in\ker\varphi$. Then $L+x^nH=aM$ for some $a\in K[x]$, and $\deg a\le(n+d-1)-2d=k-1$, so $ag\in\langle g\rangle_n$, and the coefficients of $aM$ in positions $d,\dots,n-1$ vanish; thus $ag\in\Hull(\langle g\rangle_n)$. The maps $ag\mapsto(L,H)$ and $(L,H)\mapsto ag$ are linear and inverse to each other (note that $ag$ determines $a$, and $aM$ determines $(L,H)$ because $d\le n$). Hence $\Hull(\langle g\rangle_n)\cong\ker\varphi$.
+\end{proof}
+
+Theorem~\ref{thm:hull} reduces the LCD property of a code of length $n$ to the rank of a $2d\times2d$ matrix: the matrix of $\varphi$ has columns the coefficient vectors of $x^i$ and $x^{n+i}\bmod M$, $0\le i<d$. Consequently $\langle g\rangle_n$ is LCD if and only if
+\begin{equation}\label{eq:crit}
+M\mid L+x^nH,\quad \deg L,\deg H<d\quad\Longrightarrow\quad L=H=0.
+\end{equation}
+For the codes $\langle P_v^j\rangle_n$ this plays the role of the tests in \cite[Theorems~15 and~16]{BK2}, which require excluding, code by code, a nonzero polynomial of bounded degree that satisfies a congruence; Theorem~\ref{thm:hull} gives the hull dimension for every $g$ with $g(0)\neq0$, and Section~\ref{sec:main} shows that the congruence has no nonzero solution whenever $M\mid x^{2n}+x^n+1$ and $\operatorname{char}K\neq3$.
+
+\begin{example}\label{ex:phi5}
+Let $K=\F_2$, $g=\Phi_5=x^4+x^3+x^2+x+1$ and $n=8$. Then $M=\Phi_5^2=x^8+x^6+x^4+x^2+1$ and $x^8\equiv x^6+x^4+x^2+1\pmod M$. The $8\times8$ matrix of $\varphi$ has rank $6$, so $\dim\ker\varphi=2$, and indeed the code $\langle\Phi_5\rangle_8$, of dimension $4$, has a hull of dimension~$2$.
+\end{example}
+
+\section{Proof of the main theorem}\label{sec:main}
+
+By Theorem~\ref{thm:hull}, applied to $M=g\,g^*$, Theorem~\ref{thm:main} follows from the next result. Throughout this section we write $y=x^n$ and
+\[s=y^2+y+1=x^{2n}+x^n+1.\]
+
+\begin{theorem}[Algebraic core]\label{thm:core}
+Let $K$ be a field with $\operatorname{char}K\neq3$, let $d\ge0$, and let $M\in K[x]$ have degree $2d$, satisfy $x^{2d}M(x^{-1})=M$, and divide $s$. If $L,H\in K[x]$ have degree $<d$ and $M\mid L+x^nH$, then $L=H=0$.
+\end{theorem}
+
+Every field falls in one of two cases: either $z^2-z+1$ has no root in $K$ (Case~A), or it has a root $z_0$, and then $\omega=-z_0$ satisfies $\omega^2+\omega+1=0$ (Case~B). For a finite field $\F_q$ of characteristic $\ne3$, Case~A occurs exactly when $q\equiv2\pmod3$ and Case~B when $q\equiv1\pmod 3$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:core}, Case A]
+Suppose $z^2-z+1\neq0$ for all $z\in K$. Since $y+y^2=s-1$ and $y^3=1+(y-1)s$, we have over $K[x]$
+\begin{equation}\label{eq:id}
+L^2-LH+H^2=(L+yH)(L+y^2H)-s\bigl(LH+(y-1)H^2\bigr).
+\end{equation}
+Both terms on the right are divisible by $M$, hence $M\mid L^2-LH+H^2$. This polynomial has degree at most $2d-2<\deg M$, so
+\[L^2-LH+H^2=0.\]
+Suppose $(L,H)\ne(0,0)$. The form is symmetric in $L$ and $H$, so we may assume $L\ne0$ and $\deg H\le\deg L$. Let $\ell$ and $h$ be the leading coefficients of $L$ and $H$. The coefficient of $x^{2\deg L}$ in $L^2-LH+H^2$ is $\ell^2\neq0$ if $\deg H<\deg L$, and $\ell^2-\ell h+h^2=h^2(z^2-z+1)\neq0$ with $z=\ell/h$ if $\deg H=\deg L$. This is a contradiction, so $L=H=0$.
+\end{proof}
+
+For Case~B we need a lemma.
+
+\begin{lemma}\label{lem:kill}
+Let $K$, $d$, $n$, $M$ be as in Theorem~\ref{thm:core}, and let $r\in K$ with $r^2+r+1=0$. If $A\in K[x]$ has degree $<d$ and $M\mid A\,(y-r)$, then $A=0$.
+\end{lemma}
+
+\begin{proof}
+First, $1-r^2\neq0$: otherwise $r^2=1$, so $r=-2$ from $r^2+r+1=0$, and $0=r^2-1=3$, a contradiction.
+
+If $d=0$ then $A=0$; assume $d\ge1$. Let $N=n+d-1$ and $A^\#=x^{d-1}A(x^{-1})$, a polynomial since $\deg A\le d-1$. Write $A(y-r)=MQ$. If $Q=0$ then $A=0$. Otherwise $\deg Q=\deg(A(y-r))-2d\le N-2d$, so $Q^\#=x^{N-2d}Q(x^{-1})$ is a polynomial. Replacing $x$ by $x^{-1}$ in $A(y-r)=MQ$ and multiplying by $x^N$ gives
+\[A^\#\,(1-ry)=x^{2d}M(x^{-1})\cdot x^{N-2d}Q(x^{-1})=M\,Q^\#,\]
+so $M\mid A^\#(1-ry)$. Therefore $M$ divides
+\[A\cdot A^\#(1-ry)+r\,A^\#\cdot A(y-r)=(1-r^2)\,AA^\#.\]
+Since $1-r^2\neq0$, $M\mid AA^\#$. But $\deg(AA^\#)\le2d-2<\deg M$, so $AA^\#=0$, and $A=0$ because $A^\#=0$ only if $A=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:core}, Case B]
+Let $\omega\in K$ with $\omega^2+\omega+1=0$. Then $\omega^3=1$, $\omega^2$ is also a root of $z^2+z+1$, and $s=(y-\omega)(y-\omega^2)$. Moreover $\omega\neq\omega^2$: otherwise $\omega\in\{0,1\}$, and $\omega^2+\omega+1$ equals $1$ or $3$, which are nonzero. From
+\[(L+yH)(y-\omega^2)=(L+\omega H)(y-\omega^2)+H\,s\]
+and $M\mid L+yH$, $M\mid s$, we get $M\mid(L+\omega H)(y-\omega^2)$, and Lemma~\ref{lem:kill} with $r=\omega^2$ gives $L+\omega H=0$. Exchanging the roles of $\omega$ and $\omega^2$ gives $L+\omega^2H=0$. Subtracting, $(\omega-\omega^2)H=0$, so $H=0$ and then $L=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $M=g\,g^*$. Since $g(0)\neq0$, $M$ has degree $2d$ and $x^{2d}M(x^{-1})=M$ (Section~\ref{sec:prelim}), and $M\mid s$ by hypothesis. By Theorem~\ref{thm:core}, $\ker\varphi=0$, and by Theorem~\ref{thm:hull}, $\Hull(\langle g\rangle_n)=\{0\}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:all}]
+Let $P=x^{2a}+x^a+1$ and $f=P^{2^T}$, of degree $n=2a\cdot2^T$. Since $K=\F_2$ has characteristic $2$,
+\[f^2=P^{2^{T+1}}=x^{2a\cdot2^{T+1}}+x^{a\cdot2^{T+1}}+1=x^{2n}+x^n+1.\]
+Let $C$ be a polycyclic code associated with $f$, so $C=\langle g\rangle_n$ with $g$ a monic divisor of $f$. Since $f(0)=1$ and $g\mid f$, $g(0)\neq0$; also $\deg g\le n$. Since $P^*=P$, also $f^*=f$, and $f=gh$ gives $f=f^*=g^*h^*$; thus $g\mid f$ and $g^*\mid f$, so $g\,g^*\mid f^2=x^{2n}+x^n+1$. Theorem~\ref{thm:main} applies ($\operatorname{char}\F_2=2\neq3$), and $C$ is LCD. Its dual is LCD because $\Hull(C^\perp)=\Hull(C)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:bk}]
+Take $a=3^v$ in Corollary~\ref{cor:all}; then $x^{2a}+x^a+1=P_v$.
+\end{proof}
+
+\section{The characteristic 3, other polynomials, and cyclic codes}\label{sec:char3}
+
+\paragraph{The characteristic $3$ is a genuine exception}
+Over $\F_3$ we have $x^2+x+1=(x-1)^2$, so the only cube root of unity is $1$; the identity~\eqref{eq:id} is still valid, but $z^2-z+1=(z+1)^2$ has the root $z=-1$, and Lemma~\ref{lem:kill} fails because $1-r^2=0$ for $r=1$. The conclusion fails as well. A smallest example: for $n=3$, $x^6+x^3+1=(x-1)^6$ over $\F_3$, and $g=x-1$ satisfies $g\,g^*=-(x-1)^2\mid x^6+x^3+1$. The code $\langle x-1\rangle_3$ consists of the vectors of $\F_3^3$ with coordinate sum $0$; it contains $(1,1,1)$, which is orthogonal to the whole code, so its hull has dimension~$1$. More systematically, among the $180$ codes $\langle g\rangle_n\subseteq\F_3^n$ with $n\le12$, $g$ monic, $1\le\deg g\le n$ and $g\,g^*\mid x^{2n}+x^n+1$, exactly $98$ are not LCD (Section~\ref{sec:comp}).
+
+\paragraph{The hull dimension in characteristic $3$}
+Theorem~\ref{thm:hull} holds over every field, and in characteristic~$3$ it can be evaluated in closed form. For a monic irreducible $p\in K[x]$ and a nonzero $u\in K[x]$ let $v_p(u)$ be the multiplicity of $p$ in $u$. The next lemma is valid over any field.
+
+\begin{lemma}\label{lem:gamma}
+Let $K$ be any field, $g\in K[x]$ of degree $d\le n$ with $g(0)\ne0$, $M=g\,g^*$, $G=\gcd(M,x^n-1)$ and $\gamma=\deg G$. If $\gamma\ge d$, then $\dim\Hull(\langle g\rangle_n)=\gamma-d$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:hull} it suffices to compute $\ker\varphi$. Let $(L,H)\in\ker\varphi$. Since $G\mid x^n-1$ we have $x^n\equiv1\pmod G$, and since $G\mid M$, $L+H\equiv L+x^nH\equiv0\pmod G$. As $\deg(L+H)<d\le\gamma$, this forces $L=-H$, and then $L+x^nH=(x^n-1)H$. Hence
+\[\ker\varphi=\{(-H,H):\ \deg H<d,\ M\mid(x^n-1)H\}.\]
+Write $M=GM'$ and $x^n-1=Gw$. Then $\gcd(M',w)=1$: if an irreducible $p$ divides $M'$, then $v_p(M)>v_p(G)=\min(v_p(M),v_p(x^n-1))$, so $v_p(G)=v_p(x^n-1)$ and $p\nmid w$. Therefore $M\mid(x^n-1)H$ if and only if $M'\mid wH$, if and only if $M'\mid H$. Since $\deg M'=2d-\gamma\le d$, the polynomials $H$ of degree $<d$ divisible by $M'$ form the space $M'\cdot K[x]_{<\gamma-d}$, of dimension $\gamma-d$.
+\end{proof}
+
+In characteristic $\neq3$ the hypothesis $M\mid x^{2n}+x^n+1$ forces $\gamma=0$, because $x^{2n}+x^n+1\equiv3\pmod{x^n-1}$, so Lemma~\ref{lem:gamma} says nothing there. In characteristic~$3$ the opposite happens.
+
+\begin{proposition}\label{prop:char3}
+Let $\operatorname{char}K=3$, write $n=3^em$ with $3\nmid m$, and let $g\in K[x]$ have degree $d\le n$ and $g(0)\neq0$, with $M=g\,g^*\mid x^{2n}+x^n+1$. For each monic irreducible $p$ put $\mu_p=v_p(M)=v_p(g)+v_p(g^*)$. Then
+\[\dim\Hull(\langle g\rangle_n)=\deg\gcd(g\,g^*,x^n-1)-d=\frac12\sum_{p\mid M}\deg p\cdot\min\bigl(\mu_p,\;2\cdot3^e-\mu_p\bigr).\]
+In particular $\langle g\rangle_n$ is LCD if and only if $\mu_p=2\cdot3^e$ for every irreducible $p\mid g\,g^*$, that is, if and only if $\gcd\bigl(g\,g^*,(x^n-1)^2/(g\,g^*)\bigr)=1$.
+\end{proposition}
+
+\begin{proof}
+In characteristic $3$, $x^{2n}+x^n+1=(x^n-1)^2$ and $x^n-1=(x^m-1)^{3^e}$. The polynomial $x^m-1$ is separable, because $m\neq0$ in $K$ and $\gcd(x^m-1,mx^{m-1})=1$. Hence $v_p(x^n-1)=t:=3^e$ for every irreducible $p\mid x^n-1$. Every irreducible $p\mid M$ divides $(x^n-1)^2$, hence $x^n-1$, and $\mu_p\le v_p((x^n-1)^2)=2t$. Let $G=\gcd(M,x^n-1)$ and $\gamma=\deg G$. Then $v_p(G)=\min(\mu_p,t)$, so $\gamma=\sum_{p\mid M}\deg p\,\min(\mu_p,t)$, while $2d=\deg M=\sum_{p\mid M}\deg p\,\mu_p$. Therefore
+\[\gamma-d=\sum_{p\mid M}\deg p\Bigl(\min(\mu_p,t)-\frac{\mu_p}2\Bigr)=\frac12\sum_{p\mid M}\deg p\,\min(\mu_p,2t-\mu_p)\ \ge0,\]
+because $0\le\mu_p\le2t$. Lemma~\ref{lem:gamma} applies and gives the formula. Each summand is $\ge0$ and vanishes if and only if $\mu_p\in\{0,2t\}$; for $p\mid M$ this means $\mu_p=2t$, that is, $p\nmid(x^n-1)^2/M$, since $v_p\bigl((x^n-1)^2/M\bigr)=2t-\mu_p$.
+\end{proof}
+
+\begin{corollary}\label{cor:char3}
+Under the hypotheses of Proposition~\ref{prop:char3}:
+\begin{enumerate}
+\item if $g$ is self-reciprocal, then $\dim\Hull(\langle g\rangle_n)=\sum_{p}\deg p\cdot\min\bigl(v_p(g),\,3^e-v_p(g)\bigr)$, and $\langle g\rangle_n$ is LCD if and only if $v_p(g)\in\{0,v_p(x^n-1)\}$ for every irreducible $p$;
+\item if $3\nmid n$, then $\dim\Hull(\langle g\rangle_n)=\frac12\sum_{\mu_p=1}\deg p$, and $\langle g\rangle_n$ is LCD if and only if $g\,g^*$ is a constant times a square.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+If $g^*=\lambda g$ then $v_p(g^*)=v_p(g)$ and $\mu_p=2v_p(g)$; substitute in Proposition~\ref{prop:char3}, and note $v_p(x^n-1)=3^e$ for $p\mid x^n-1$. If $3\nmid n$ then $e=0$ and $\mu_p\in\{0,1,2\}$, and the summand for $p$ is $\frac12\deg p$ if $\mu_p=1$ and $0$ otherwise.
+\end{proof}
+
+Part~1 has the shape of the Yang--Massey criterion~\cite{YM} for cyclic codes. The generator need not be self-reciprocal for the code to be LCD: over $\F_3$, $g=(x^2+x+2)^2$ and $n=8$ satisfy $g\,g^*\mid x^{16}+x^8+1$, $g^*$ is a constant times $(x^2+2x+2)^2\neq g$, and $\langle g\rangle_8$ is an LCD code of dimension~$4$. For $\langle x-1\rangle_3$, Proposition~\ref{prop:char3} gives $\mu_{x-1}=2$, $e=1$ and $\dim\Hull=\frac12\min(2,4)=1$, as found above.
+
+\paragraph{Other self-reciprocal polynomials}
+In the proof of Corollary~\ref{cor:all} the only property of $P_v$ that is used is the relation $x^{2n}+x^n+1\equiv0\pmod{g\,g^*}$. Without it the LCD property can fail, also for powers of a self-reciprocal irreducible polynomial. For $\Phi_5=x^4+x^3+x^2+x+1$ and $n=4\cdot2^T$, the codes $\langle\Phi_5^j\rangle_n$, $0\le j\le2^T$, that are not LCD are those with
+\[
+\begin{array}{ll}
+T=1: & j=1,\\
+T=2: & j=2,\\
+T=3: & j\in\{1, 3, 4, 5, 7\},\\
+T=4: & j\in\{2, 5, 6, 7, 8, 9, 10, 11, 14\},
+\end{array}
+\]
+computed by programs~1 and~2 of Section~\ref{sec:comp} and from Theorem~\ref{thm:hull}, with identical results; Example~\ref{ex:phi5} is the case $T=1$, $j=1$.
+
+\paragraph{Comparison with cyclic codes}
+The LCD property of $\langle P_v^j\rangle_n$ is not inherited from a cyclic code. Since $P_v\mid x^{3^{v+1}}+1$, the polynomial $f=P_v^{2^T}$ divides $x^N+1=(x^{3^{v+1}}+1)^{2^T}$ with $N=3^{v+1}2^T$, so $P_v^j$ generates a cyclic code $D$ of length $N$, and $\langle P_v^j\rangle_n$ consists of the codewords of $D$ that vanish in the last $N-n$ coordinates, that is, it is a shortened code of $D$. The irreducible polynomial $P_v$ has multiplicity $2^T$ in $x^N+1$ but multiplicity $j$ in $P_v^j$, so a multiplicity criterion of Yang--Massey type~\cite{YM} predicts that $D$ is not LCD for $0<j<2^T$. We confirmed by computer that $D$ is indeed not LCD for $v=0$, $T\le3$ and $v=1$, $T\le2$, $0<j<2^T$ ($15$ codes), while the shortened codes $\langle P_v^j\rangle_n$ are LCD by Theorem~\ref{thm:main}. We do not use or claim a general statement about the cyclic codes $D$.
+
+\section{Computations}\label{sec:comp}
+
+All results were checked by computer in exact arithmetic over the prime field. A code $\langle g\rangle_n$ with generator matrix $G$ (rows $x^ig$) is LCD if and only if $GG^{\mathsf T}$ is invertible~\cite{Massey}, and more precisely $\dim\Hull=k-\operatorname{rank}(GG^{\mathsf T})$. Table~\ref{tab:comp} summarises the checks. Program~1 is written in Python and computes $\operatorname{rank}(GG^{\mathsf T})$. Program~2 is written in C and uses a different method: it computes a basis of $C^\perp$ from the reduced row echelon form of $G$ and tests whether $\operatorname{rank}\left[\begin{smallmatrix}G\\ C^\perp\end{smallmatrix}\right]=n$. The odd-characteristic census factors $x^{2n}+x^n+1$ over $\F_p$, runs over all monic divisors $g$ with $1\le\deg g\le n$, keeps those with $g\,g^*\mid x^{2n}+x^n+1$, and computes $\operatorname{rank}(GG^{\mathsf T})$ over $\F_p$ (the generators of degree $n$, which give the zero code, are included in the counts).
+
+\begin{table}[ht]
+\centering\small
+\caption{Computer checks. ``Codes'' counts the codes tested; ``non-LCD'' those with a nonzero hull.}\label{tab:comp}
+\begin{tabular}{@{}p{0.35\textwidth}p{0.35\textwidth}rr@{}}
+\toprule
+Check & Range & Codes & non-LCD\\
+\midrule
+$\langle P_v^j\rangle$, $0<j<2^T$, program 1 & $v=0,T\le7$; $v=1,T\le5$; $v=2,T\le4$ & $330$ & $0$\\
+$\langle P_v^j\rangle$, $0<j<2^T$, program 2 & $v=0,T\le9$; $v=1,T\le7$; $v=2,T\le6$ & $1380$ & $0$\\
+all $g\mid(x^{2a}+x^a+1)^{2^T}$, $\deg g<n$ & $1\le a\le12$, $0\le T\le2$ & $1510$ & $0$\\
+$\F_p$, $g\,g^*\mid x^{2n}+x^n+1$ & $p\in\{5,7,11,17\}$, $n\le12$; $p\in\{13,19,31,37\}$, $n\le10$ & 64{,}774 & $0$\\
+$\F_3$, $g\,g^*\mid x^{2n}+x^n+1$ & $n\le12$ & $180$ & $98$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Program~2 reaches length $1152$ ($v=2$, $T=6$). Of the $1510$ binary divisor codes, $1010$ have a generator that is not self-reciprocal. In the odd-characteristic census the numbers of codes are $42$ ($p=5$), $447$ ($p=7$), $103$ ($p=11$), $64$ ($p=17$), $998$ ($p=13$), $1820$ ($p=19$), 59{,}588 ($p=31$) and $1712$ ($p=37$); only $18$ of the 64{,}774 generators are self-reciprocal, so Theorem~\ref{thm:main} is tested mostly on generators to which a self-reciprocal argument does not apply. Theorem~\ref{thm:hull} was compared with the rank of $GG^{\mathsf T}$ over $\F_2$ on $6000$ random pairs $(g,n)$ with $g(0)=1$, $1\le\deg g\le9$ and $\deg g\le n\le\deg g+35$; $3737$ of these codes have a nonzero hull, and the two computations agree in every case. The control family $\Phi_5$ of Section~\ref{sec:char3} was run through both programs, which report the same non-LCD codes, and through Theorem~\ref{thm:hull}. Finally, for $v=0$, $T\le3$ and $v=1$, $T\le2$, the $15$ cyclic codes $D$ of Section~\ref{sec:char3} were confirmed to be non-LCD.
+
+The programs, their outputs and a script that recomputes every number printed in this paper are in the repository listed under Data availability.
+
+\section{Formal verification}\label{sec:lean}
+
+The file \texttt{LcdFull.lean} ($362$ lines; Lean~4 toolchain \texttt{v4.36.0}, Mathlib commit \texttt{fc4f59e}~\cite{Lean4,Mathlib}) proves the algebraic core of Theorem~\ref{thm:core} (theorems \texttt{core}, \texttt{core\_omega} and \texttt{core3}) and the following two main theorems.
+
+\begin{itemize}
+\item \texttt{lcd\_of\_dvd}: for every field $K$ with $(3:K)\neq0$, every $g\in K[x]$ with $g(0)\neq0$, $\deg g\le n$ and $g\cdot\mathrm{reverse}(g)\mid X^{2n}+X^n+1$, and every $a$ with $a=0$ or $\deg a+\deg g<n$: if $\sum_{t<n}(X^ig)_t\,(ag)_t=0$ for all $i$ with $i+\deg g<n$, then $a=0$. This is Theorem~\ref{thm:main} stated for codewords: the hypothesis says that $ag$ is orthogonal to every row of the generator matrix. The two standard facts that turn this into $\Hull(\langle g\rangle_n)=\{0\}$ (every codeword is $ag$ with $\deg a<n-\deg g$, and $C^\perp$ is the set of vectors orthogonal to the rows of a generator matrix) are not formalised. Its proof formalises Lemma~\ref{lem:coef}, the decomposition~\eqref{eq:LH}, and both cases of Theorem~\ref{thm:core}.
+\item \texttt{binary\_lcd}: the same conclusion over $\F_2$ (\texttt{ZMod 2}) for every divisor $g$ of $(X^{2a}+X^a+1)^{2^T}$, $a\ge1$, with $n=2a\cdot2^T$. This is Corollary~\ref{cor:all} for the codes $\langle g\rangle_n$; the description of the polycyclic codes associated with $f$ as the codes $\langle g\rangle_n$, $g\mid f$~\cite{LPS}, and the statement about the dual are not formalised.
+\end{itemize}
+
+Here $\mathrm{reverse}(g)=x^{\deg g}g(x^{-1})$ is Mathlib's reversal, that is, $g^*$. The command \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, the standard axioms of Lean and Mathlib; no \texttt{sorry} is used. As controls, two mutated files fail to compile: one in which the hypothesis $g\cdot\mathrm{reverse}(g)\mid X^{2n}+X^n+1$ of \texttt{lcd\_of\_dvd} is replaced by $g\mid X^{2n}+X^n+1$, and one in which the hypothesis $(3:K)\neq0$ is removed (with the corresponding argument dropped in \texttt{binary\_lcd}). Both mutated statements are false: over $\F_2$, $g=x^2+x+1$ divides $x^{10}+x^5+1$, but $(1,1,0,1,1)=(1+x^2)g$ lies in $\Hull(\langle g\rangle_5)$; over $\F_3$, see Section~\ref{sec:char3}. Theorem~\ref{thm:hull} and Proposition~\ref{prop:char3} are not formalised. They were checked by computer as described in Section~\ref{sec:comp}.
+
+\section{Concluding remarks}
+
+Theorem~\ref{thm:hull} turns the LCD question for any code $\langle g\rangle_n$ with $g(0)\ne0$ into the injectivity of a map determined by $M=g\,g^*$ and $x^n\bmod M$. For the codes in Conjecture~\ref{conj}, and more generally whenever $M$ divides $x^{2n}+x^n+1$, injectivity holds in every characteristic except $3$. It would be interesting to find other polynomials $\Psi$, in place of $x^{2n}+x^n+1$, for which $M\mid\Psi$ forces injectivity, and so to describe further families of LCD polycyclic codes; the $\Phi_5$ data of Section~\ref{sec:char3} show that the analogous statement over $\F_2$ with $\Psi=x^{4n}+x^{3n}+x^{2n}+x^n+1$ is false: for $n=4\cdot2^T$ one has $\Psi=\Phi_5^{4\cdot 2^T}$, which is divisible by $M=\Phi_5^{2j}$ for every $j\le2^T$.
+
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The code, its output, the Lean formalisation and the audit script are openly available at Zenodo, doi:10.5281/zenodo.24851004 \cite{Zen}, and at \url{https://github.com/nathanorlandogowda/polycyclic-lcd}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used Claude (Anthropic) to assist with the computations, the development and checking of the proofs, the Lean formalisation, and the drafting of the manuscript. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+
+\begin{thebibliography}{12}
+
+\bibitem{ALY}
+N. Aydin, P. Liu, B. Yoshino, Polycyclic codes associated with trinomials: good codes and open questions, Des. Codes Cryptogr. 90 (2022) 1241--1269. \url{https://doi.org/10.1007/s10623-022-01038-y}.
+
+\bibitem{BK1}
+S. Bansal, P.K. Kewat, Binary polycyclic codes associated with $x^{2^{\eta+1}}+x^{2^\eta}+1$: Hamming distance, duality, reversibility and LCD properties, Finite Fields Appl. 110 (2026) 102741. \url{https://doi.org/10.1016/j.ffa.2025.102741}.
+
+\bibitem{BK2}
+S. Bansal, P.K. Kewat, On the Hamming distance and LCD properties of binary polycyclic codes and their duals, preprint, arXiv:2605.12097, 2026.
+
+\bibitem{CG}
+C. Carlet, S. Guilley, Complementary dual codes for counter-measures to side-channel attacks, Adv. Math. Commun. 10 (2016) 131--150. \url{https://doi.org/10.3934/amc.2016.10.131}.
+
+\bibitem{CMTQP}
+C. Carlet, S. Mesnager, C. Tang, Y. Qi, R. Pellikaan, Linear codes over $\F_q$ are equivalent to LCD codes for $q>3$, IEEE Trans. Inf. Theory 64 (2018) 3010--3017. \url{https://doi.org/10.1109/TIT.2018.2789347}.
+
+\bibitem{Lean4}
+L. de Moura, S. Ullrich, The Lean 4 theorem prover and programming language, in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci., vol. 12699, Springer, Cham, 2021, pp. 625--635. \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem{Zen}
+N.O. Gowda, Polycyclic codes associated with powers of $x^{2a}+x^a+1$ are LCD: code, data and Lean formalisation, Zenodo, 2026. \url{https://doi.org/10.5281/zenodo.24851004}.
+
+\bibitem{LPS}
+S.R. L\'opez-Permouth, B.R. Parra-Avila, S. Szabo, Dual generalizations of the concept of cyclicity of codes, Adv. Math. Commun. 3 (2009) 227--234. \url{https://doi.org/10.3934/amc.2009.3.227}.
+
+\bibitem{Massey}
+J.L. Massey, Linear codes with complementary duals, Discrete Math. 106/107 (1992) 337--342. \url{https://doi.org/10.1016/0012-365X(92)90563-U}.
+
+\bibitem{Mathlib}
+The mathlib Community, The Lean mathematical library, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp. 367--381. \url{https://doi.org/10.1145/3372885.3373824}.
+
+\bibitem{SLZXZ}
+M. Shi, H. Lu, S. Zhou, J. Xu, Y. Zhu, Equivalence and duality of polycyclic codes associated with trinomials over finite fields, Finite Fields Appl. 91 (2023) 102259. \url{https://doi.org/10.1016/j.ffa.2023.102259}.
+
+\bibitem{YM}
+X. Yang, J.L. Massey, The condition for a cyclic code to have a complementary dual, Discrete Math. 126 (1994) 391--393. \url{https://doi.org/10.1016/0012-365X(94)90283-6}.
+
+\end{thebibliography}
+
+\end{document}

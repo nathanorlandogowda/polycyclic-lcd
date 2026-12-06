@@ -1,0 +1,1 @@
+q=9 n<=12 d<=4: codes=456 nonLCD=333 mismatches=0
